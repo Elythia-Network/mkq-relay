@@ -1,5 +1,7 @@
 # mkq-relay
 
+[![CI](https://github.com/Elythia-Network/mkq-relay/actions/workflows/ci.yml/badge.svg)](https://github.com/Elythia-Network/mkq-relay/actions/workflows/ci.yml)
+
 A high-throughput ActivityPub relay built on [mkq](https://github.com/Elythia-Network/mkq),
 a BullMQ-compatible job queue for Go.
 
@@ -140,7 +142,11 @@ go test ./...                 # end-to-end tests use redis://127.0.0.1:6379/15
 RELAY_TEST_REDIS_URL=redis://127.0.0.1:6379/14 go test ./internal/e2e
 ```
 
-The end-to-end tests skip themselves if the Redis database holds keys they did not create.
+The end-to-end tests skip themselves if Redis is unreachable or the database holds keys they did
+not create. Set `RELAY_TEST_REQUIRE_REDIS=1` to make them fail instead (CI does).
+
+CI (`.github/workflows/ci.yml`) runs gofmt, `go mod tidy -diff`, `go vet` and `go test -race`
+against a Redis service, the Workers relay tests, and a Docker build.
 
 ## License
 
