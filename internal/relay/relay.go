@@ -15,12 +15,12 @@ import (
 
 	"github.com/elythia-network/mkq"
 	"github.com/hashicorp/golang-lru/v2/expirable"
+	"github.com/prometheus/client_golang/prometheus"
 	"github.com/redis/go-redis/v9"
 
 	"github.com/elythia-network/mkq-relay/internal/activitypub"
 	"github.com/elythia-network/mkq-relay/internal/config"
 	"github.com/elythia-network/mkq-relay/internal/deliveryhealth"
-	"github.com/elythia-network/mkq-relay/internal/safehttp"
 	"github.com/elythia-network/mkq-relay/internal/store"
 )
 
@@ -58,8 +58,10 @@ type Relay struct {
 	deliver   *mkq.Queue[DeliverJob]
 	workers   []*mkq.Worker
 
-	key       *ActorKey
-	client    *activitypub.Client
+	key *ActorKey
+	// fetcher と sender は Transport (接続プール) を共有し、用途の印だけが違う。
+	fetcher   *activitypub.Client
+	sender    *activitypub.Client
 	verifier  *activitypub.PublicKeyCache
 	keys      *expirable.LRU[string, resolvedKey]
 	bodies    *expirable.LRU[string, storedBody]
@@ -76,8 +78,6 @@ type storedBody struct {
 
 // Options carries dependencies that tests may want to override.
 type Options struct {
-	// HTTPClient overrides the SSRF-safe client (tests only).
-	HTTPClient *http.Client
 	// Metrics overrides the Prometheus registerer. Nil uses the default.
 	Metrics MetricsRegisterer
 	// MkqConfig is merged into the mkq client config (Logger / Metrics / Tracer).
@@ -115,17 +115,19 @@ func New(ctx context.Context, cfg *config.Config, st *store.Store, key *ActorKey
 		PoolSize:  64,
 	})
 
-	httpClient := opts.HTTPClient
-	if httpClient == nil {
-		var allowed []string
-		if cfg.AllowPrivateAddress {
-			allowed = []string{"0.0.0.0/0", "::/0"}
-		}
-		tr := safehttp.NewSSRFSafeTransport(allowed)
-		// 配送先は多数のホストに分散するので、ホストあたりの idle 接続を多めに保つ。
-		tr.MaxIdleConns = 4096
-		tr.MaxIdleConnsPerHost = 64
-		httpClient = &http.Client{Transport: tr, Timeout: cfg.DeliverTimeout}
+	out, err := newOutbound(cfg, rdb)
+	if err != nil {
+		_ = mq.Close()
+		_ = rdb.Close()
+		return nil, fmt.Errorf("relay: %w", err)
+	}
+	ua := UserAgent + " (+https://" + cfg.Domain + "/)"
+	reg := opts.Metrics
+	if reg == nil {
+		reg = prometheus.DefaultRegisterer
+	}
+	if err := reg.Register(newOutboundCollector(out)); err != nil {
+		log.Warn("register outbound metrics", "err", err)
 	}
 
 	r := &Relay{
@@ -138,7 +140,8 @@ func New(ctx context.Context, cfg *config.Config, st *store.Store, key *ActorKey
 		broadcast: mkq.Define[BroadcastJob](mq, QueueBroadcast),
 		deliver:   mkq.Define[DeliverJob](mq, QueueDeliver),
 		key:       key,
-		client:    activitypub.NewClient(httpClient, UserAgent+" (+https://"+cfg.Domain+"/)"),
+		fetcher:   activitypub.NewClient(&http.Client{Transport: out.fetch, Timeout: cfg.DeliverTimeout}, ua),
+		sender:    activitypub.NewClient(&http.Client{Transport: out.deliver, Timeout: cfg.DeliverTimeout}, ua),
 		verifier:  activitypub.NewPublicKeyCache(10000),
 		keys:      expirable.NewLRU[string, resolvedKey](10000, nil, time.Hour),
 		bodies:    expirable.NewLRU[string, storedBody](1024, nil, 10*time.Minute),

@@ -77,7 +77,7 @@ func (r *Relay) handleDeliver(ctx context.Context, job *mkq.Job[DeliverJob]) (an
 	if err := r.checkRemoteURL(j.Inbox); err != nil {
 		return nil, unrecoverable("inbox url: %v", err)
 	}
-	resp, err := r.client.PostSignedDigest(j.Inbox, b.body, b.digest, r.key.Signing)
+	resp, err := r.sender.PostSignedDigest(j.Inbox, b.body, b.digest, r.key.Signing)
 	if err != nil {
 		r.metrics.deliveries.WithLabelValues("transport_error").Inc()
 		return nil, r.recordFailure(ctx, host, probeToken, age, fmt.Errorf("post: %w", err))
