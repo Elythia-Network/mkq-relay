@@ -1,0 +1,34 @@
+services:
+  relay:
+    build: .
+    restart: unless-stopped
+    environment:
+      RELAY_DOMAIN: ${RELAY_DOMAIN:?set RELAY_DOMAIN to the public host name}
+      RELAY_REDIS_URL: redis://redis:6379/0
+      RELAY_APPROVAL_MODE: ${RELAY_APPROVAL_MODE:-auto}
+      RELAY_ALLOWLIST_MODE: ${RELAY_ALLOWLIST_MODE:-false}
+    ports:
+      # Put a TLS-terminating reverse proxy in front; ActivityPub requires https.
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:9090:9090"
+    volumes:
+      - relay-data:/data
+    depends_on:
+      redis:
+        condition: service_healthy
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "noeviction"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  relay-data:
+  redis-data:
