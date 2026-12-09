@@ -10,7 +10,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"relay/internal/misc/jsdate"
+	"github.com/elythia-network/mkq-relay/internal/misc/jsdate"
 )
 
 func newTestStore(t *testing.T) (*Store, *miniredis.Miniredis) {

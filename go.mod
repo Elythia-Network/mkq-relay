@@ -1,4 +1,4 @@
-module relay
+module github.com/elythia-network/mkq-relay
 
 go 1.27.4
 

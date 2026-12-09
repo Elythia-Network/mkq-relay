@@ -9,8 +9,8 @@ import (
 	"fmt"
 	"time"
 
-	"relay/internal/activitypub"
-	"relay/internal/store"
+	"github.com/elythia-network/mkq-relay/internal/activitypub"
+	"github.com/elythia-network/mkq-relay/internal/store"
 )
 
 const (

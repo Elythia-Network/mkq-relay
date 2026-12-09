@@ -32,6 +32,12 @@ relay-deliver worker   : sign and POST; retry with backoff; per-host circuit bre
 - Redis 7 with persistence and `maxmemory-policy noeviction`
 - A TLS-terminating reverse proxy (ActivityPub requires https)
 
+## Install
+
+```sh
+go install github.com/elythia-network/mkq-relay/cmd/relay@latest
+```
+
 ## Quick start (Docker)
 
 ```sh

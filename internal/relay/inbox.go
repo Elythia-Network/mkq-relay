@@ -11,9 +11,9 @@ import (
 
 	"github.com/elythia-network/mkq"
 
-	"relay/internal/activitypub"
-	"relay/internal/config"
-	"relay/internal/store"
+	"github.com/elythia-network/mkq-relay/internal/activitypub"
+	"github.com/elythia-network/mkq-relay/internal/config"
+	"github.com/elythia-network/mkq-relay/internal/store"
 )
 
 // relayable lists the activity types fanned out to subscribers.

@@ -17,11 +17,11 @@ import (
 	"github.com/hashicorp/golang-lru/v2/expirable"
 	"github.com/redis/go-redis/v9"
 
-	"relay/internal/activitypub"
-	"relay/internal/config"
-	"relay/internal/deliveryhealth"
-	"relay/internal/safehttp"
-	"relay/internal/store"
+	"github.com/elythia-network/mkq-relay/internal/activitypub"
+	"github.com/elythia-network/mkq-relay/internal/config"
+	"github.com/elythia-network/mkq-relay/internal/deliveryhealth"
+	"github.com/elythia-network/mkq-relay/internal/safehttp"
+	"github.com/elythia-network/mkq-relay/internal/store"
 )
 
 const (

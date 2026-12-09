@@ -12,7 +12,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"relay/internal/testutil"
+	"github.com/elythia-network/mkq-relay/internal/testutil"
 )
 
 type testClock struct{ now time.Time }

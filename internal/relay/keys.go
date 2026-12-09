@@ -9,7 +9,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"relay/internal/activitypub"
+	"github.com/elythia-network/mkq-relay/internal/activitypub"
 )
 
 // ActorKey is the relay actor's signing key.

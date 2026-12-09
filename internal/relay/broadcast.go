@@ -11,7 +11,7 @@ import (
 	"github.com/elythia-network/mkq"
 	"golang.org/x/sync/errgroup"
 
-	"relay/internal/store"
+	"github.com/elythia-network/mkq-relay/internal/store"
 )
 
 const (

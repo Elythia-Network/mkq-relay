@@ -9,7 +9,7 @@ import (
 
 	"github.com/redis/go-redis/v9"
 
-	"relay/internal/misc/jsdate"
+	"github.com/elythia-network/mkq-relay/internal/misc/jsdate"
 )
 
 // Circuit breaker for outbound delivery (#3048).

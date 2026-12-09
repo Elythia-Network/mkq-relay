@@ -20,10 +20,10 @@ import (
 	"github.com/prometheus/client_golang/prometheus/promhttp"
 	"github.com/spf13/cobra"
 
-	"relay/internal/config"
-	"relay/internal/relay"
-	"relay/internal/server"
-	"relay/internal/store"
+	"github.com/elythia-network/mkq-relay/internal/config"
+	"github.com/elythia-network/mkq-relay/internal/relay"
+	"github.com/elythia-network/mkq-relay/internal/server"
+	"github.com/elythia-network/mkq-relay/internal/store"
 )
 
 // NewRoot returns the root command.

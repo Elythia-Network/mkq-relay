@@ -1,6 +1,6 @@
 // Command relay runs the mkq-based ActivityPub relay.
 package main
 
-import "relay/internal/cli"
+import "github.com/elythia-network/mkq-relay/internal/cli"
 
 func main() { cli.Execute() }

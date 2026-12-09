@@ -10,8 +10,8 @@ import (
 	"strings"
 	"time"
 
-	"relay/internal/activitypub"
-	"relay/internal/relay"
+	"github.com/elythia-network/mkq-relay/internal/activitypub"
+	"github.com/elythia-network/mkq-relay/internal/relay"
 )
 
 // Handler returns the public HTTP handler.

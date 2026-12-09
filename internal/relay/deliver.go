@@ -12,8 +12,8 @@ import (
 	"github.com/elythia-network/mkq"
 	"github.com/redis/go-redis/v9"
 
-	"relay/internal/deliveryhealth"
-	"relay/internal/store"
+	"github.com/elythia-network/mkq-relay/internal/deliveryhealth"
+	"github.com/elythia-network/mkq-relay/internal/store"
 )
 
 // retryAfterError carries a server-provided Retry-After.

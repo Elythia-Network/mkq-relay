@@ -7,9 +7,9 @@ import (
 	"net/http/httptest"
 	"testing"
 
+	"github.com/elythia-network/mkq-relay/internal/safehttp"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"relay/internal/safehttp"
 )
 
 func TestClient_PostSigned(t *testing.T) {

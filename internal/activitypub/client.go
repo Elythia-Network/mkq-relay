@@ -7,7 +7,7 @@ import (
 	"net/http"
 	"strings"
 
-	"relay/internal/safehttp"
+	"github.com/elythia-network/mkq-relay/internal/safehttp"
 )
 
 // MaxBodyBytes caps the response body size for FetchJSON / FetchUnsigned to

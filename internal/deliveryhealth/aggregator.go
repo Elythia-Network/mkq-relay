@@ -6,7 +6,7 @@ import (
 
 	lru "github.com/hashicorp/golang-lru/v2"
 
-	"relay/internal/misc/jsdate"
+	"github.com/elythia-network/mkq-relay/internal/misc/jsdate"
 )
 
 // latencyBucketsMs are the upper bounds (inclusive) of the latency histogram,

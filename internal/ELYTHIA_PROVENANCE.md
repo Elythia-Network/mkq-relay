@@ -5,7 +5,7 @@ The following packages are copied from
 (AGPL-3.0), branch `develop`, commit
 `6e81f20efac6a76a9151c698a73964bcf1f29da7` (2026-12-09).
 
-Only import paths were rewritten (`github.com/elythia-network/elythia/internal/` -> `relay/internal/`)
+Only import paths were rewritten (`github.com/elythia-network/elythia/internal/` -> `github.com/elythia-network/mkq-relay/internal/`)
 unless noted otherwise.
 
 | Local path | Upstream path | Notes |

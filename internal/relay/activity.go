@@ -7,7 +7,7 @@ import (
 
 	"github.com/google/uuid"
 
-	"relay/internal/activitypub"
+	"github.com/elythia-network/mkq-relay/internal/activitypub"
 )
 
 // activity is the minimal view of an incoming activity the relay needs.

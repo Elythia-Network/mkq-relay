@@ -22,11 +22,11 @@ import (
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/redis/go-redis/v9"
 
-	"relay/internal/activitypub"
-	"relay/internal/config"
-	"relay/internal/relay"
-	"relay/internal/server"
-	"relay/internal/store"
+	"github.com/elythia-network/mkq-relay/internal/activitypub"
+	"github.com/elythia-network/mkq-relay/internal/config"
+	"github.com/elythia-network/mkq-relay/internal/relay"
+	"github.com/elythia-network/mkq-relay/internal/server"
+	"github.com/elythia-network/mkq-relay/internal/store"
 )
 
 const relayDomain = "relay.test"
