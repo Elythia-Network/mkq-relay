@@ -147,6 +147,9 @@ not create. Set `RELAY_TEST_REQUIRE_REDIS=1` to make them fail instead (CI does)
 
 CI (`.github/workflows/ci.yml`) runs gofmt, `go mod tidy -diff`, `go vet` and `go test -race`
 against a Redis service, the Workers relay tests, and a Docker build.
+`vulncheck` (`.github/workflows/vulncheck.yml`) runs `govulncheck` on every push and pull request
+and daily, and checks that the `golang` image in the Dockerfile matches the `go` version in
+`go.mod` and is pinned by digest. When bumping Go, update `go.mod` and the Dockerfile together.
 
 ## License
 

@@ -1,7 +1,8 @@
 # syntax=docker/dockerfile:1
 # base image は `<tag>@sha256:<digest>` で固定する。digest の更新 (公式 image の
 # セキュリティ更新) は dependabot の PR で受ける (.github/dependabot.yml)。
-# golang の tag の版は go.mod の go directive と揃えて人が上げる。
+# golang の tag の版は go.mod の go directive と揃えて人が上げる (ずれていると
+# vulncheck workflow が落ちる。govulncheck が見るのは go.mod 側の Go なので)。
 FROM golang:1.27.4-alpine@sha256:70bd7ddea8b6cbe5d6943cde279d6b67feb10cc924fb9100d1d8757c1575b280 AS build
 WORKDIR /src
 COPY go.mod go.sum ./

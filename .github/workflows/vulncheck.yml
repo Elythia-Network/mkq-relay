@@ -1,0 +1,96 @@
+name: vulncheck
+
+# 依存と Go の標準ライブラリに既知の脆弱性が無いかを見る。自分のコードの変更とは
+# 関係なく新しい脆弱性は公開されるので、push / PR に加えて毎日も回す。
+# Go のバージョンの照合と govulncheck の版の固定は elythia の vulncheck job に倣った。
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "0 0 * * *" # 09:00 JST
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vulncheck-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  # **版を固定する。** @latest だと手元と CI で別の版が動きうる。
+  # 上げるときはここだけ変える。
+  GOVULNCHECK_VERSION: v1.10.0
+
+jobs:
+  vulncheck:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+
+      # Dockerfile の builder は go.mod の go directive と同じ patch version を
+      # 指していないといけない。govulncheck が見るのは go.mod 側 (CI の Go) なので、
+      # ずれていると **CI は緑のまま、実際に配る image だけが脆弱**になる。
+      #
+      # golang image を使う tracked な Dockerfile を git grep で全て拾う。1 つも
+      # 拾えなければ落とす (書式が変わって空振りすると、検査していないのに緑になる)。
+      - name: Go version pin is consistent between go.mod and Dockerfiles
+        run: |
+          set -euo pipefail
+          gomod=$(awk '/^go [0-9]/ {print $2; exit}' go.mod)
+          echo "go.mod=$gomod"
+          lines=$(git grep -niE '^[[:space:]]*FROM[[:space:]]+(--[^[:space:]]+[[:space:]]+)*(docker\.io/)?(library/)?golang[:@[:space:]]' \
+            -- ':(icase)*dockerfile*' ':(icase)*containerfile*' || true)
+          if [ -z "$lines" ]; then
+            echo "::error::golang image を使う Dockerfile を 1 つも見つけられなかった"
+            exit 1
+          fi
+          # 行は `<path>:<lineno>:FROM [--flag ...] <image> [AS <name>]`。
+          # image は FROM の後ろで最初の `--` で始まらない語。
+          printf '%s\n' "$lines" | awk -v want="golang:${gomod}-alpine" '
+            {
+              split($0, p, ":")
+              loc = p[1] ":" p[2]
+              body = substr($0, length(loc) + 2)
+              n = split(body, w, /[[:space:]]+/)
+              image = ""
+              for (i = 1; i <= n; i++) {
+                if (w[i] == "" || tolower(w[i]) == "from" || w[i] ~ /^--/) continue
+                image = w[i]; break
+              }
+              print loc " " image
+              # tag と digest を併記している (`golang:<ver>-alpine@sha256:<digest>`)。
+              # 照合するのは tag 側で、digest は形だけ見る。
+              # digest は必須にする (elythia は任意)。dependabot が digest の更新で
+              # base image のセキュリティ更新を届けるので、外すと届かなくなる。
+              tag = image
+              dig = ""
+              at = index(image, "@")
+              if (at > 0) {
+                tag = substr(image, 1, at - 1)
+                dig = substr(image, at + 1)
+              }
+              if (!(dig ~ /^sha256:[0-9a-f]+$/ && length(dig) == 71)) {
+                printf "::error::%s の builder (%s) が @sha256:<64 桁> の digest で固定されていない\n", loc, image > "/dev/stderr"
+                bad = 1
+              }
+              if (tag != want) {
+                printf "::error::%s の builder (%s) が go.mod と同じ patch version (%s) を指していない\n", loc, image, want > "/dev/stderr"
+                bad = 1
+              }
+            }
+            END { exit bad }'
+
+      # 落とすのは呼び出しが到達可能な脆弱性 (テキスト出力の「Your code is
+      # affected」) だけ。import しているだけのものは落とさない (govulncheck の既定)。
+      - name: govulncheck
+        run: |
+          set -euo pipefail
+          go install "golang.org/x/vuln/cmd/govulncheck@${GOVULNCHECK_VERSION}"
+          "$(go env GOPATH)/bin/govulncheck" ./...
