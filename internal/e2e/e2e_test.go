@@ -31,6 +31,18 @@ import (
 
 const relayDomain = "relay.test"
 
+// skipOrFail skips the test, or fails it when RELAY_TEST_REQUIRE_REDIS is set.
+//
+// skip は成功扱いなので、CI で Redis の設定が壊れると結合テストが丸ごと無検証の
+// まま緑になる。CI ではこの変数を立てて、skip の代わりに落とす。
+func skipOrFail(t *testing.T, format string, args ...any) {
+	t.Helper()
+	if os.Getenv("RELAY_TEST_REQUIRE_REDIS") != "" {
+		t.Fatalf("RELAY_TEST_REQUIRE_REDIS is set: "+format, args...)
+	}
+	t.Skipf(format, args...)
+}
+
 // prepareRedis returns a URL to an empty Redis database. It refuses to
 // touch a database holding keys other than ones this test creates.
 func prepareRedis(t *testing.T) string {
@@ -47,7 +59,7 @@ func prepareRedis(t *testing.T) string {
 	defer rdb.Close()
 	ctx := context.Background()
 	if err := rdb.Ping(ctx).Err(); err != nil {
-		t.Skipf("redis not available at %s: %v", url, err)
+		skipOrFail(t, "redis not available at %s: %v", url, err)
 	}
 	keys, err := rdb.Keys(ctx, "*").Result()
 	if err != nil {
@@ -55,7 +67,7 @@ func prepareRedis(t *testing.T) string {
 	}
 	for _, k := range keys {
 		if !strings.HasPrefix(k, "bull:relay-") && !strings.HasPrefix(k, "relay:") && !strings.HasPrefix(k, "apDeliveryBreaker") {
-			t.Skipf("redis db %s holds foreign key %q; set RELAY_TEST_REDIS_URL to an empty db", url, k)
+			skipOrFail(t, "redis db %s holds foreign key %q; set RELAY_TEST_REDIS_URL to an empty db", url, k)
 		}
 	}
 	if err := rdb.FlushDB(ctx).Err(); err != nil {
