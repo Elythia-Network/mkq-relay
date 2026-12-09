@@ -1,0 +1,8 @@
+{
+  "name": "mkq-relay-workers-relay",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/index.test.ts"
+  }
+}

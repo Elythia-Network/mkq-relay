@@ -76,6 +76,7 @@ type harness struct {
 	srv    *httptest.Server
 	cfg    *config.Config
 	cancel context.CancelFunc
+	reg    *prometheus.Registry
 }
 
 func newHarness(t *testing.T, mutate func(*config.Config)) *harness {
@@ -112,14 +113,15 @@ func newHarness(t *testing.T, mutate func(*config.Config)) *harness {
 		log = slog.New(slog.NewTextHandler(os.Stderr, &slog.HandlerOptions{Level: slog.LevelDebug}))
 	}
 	ctx, cancel := context.WithCancel(context.Background())
-	r, err := relay.New(ctx, cfg, st, key, log, relay.Options{Metrics: prometheus.NewRegistry()})
+	reg := prometheus.NewRegistry()
+	r, err := relay.New(ctx, cfg, st, key, log, relay.Options{Metrics: reg})
 	if err != nil {
 		t.Fatal(err)
 	}
 	if err := r.Start(ctx, true); err != nil {
 		t.Fatal(err)
 	}
-	h := &harness{t: t, relay: r, store: st, cfg: cfg, cancel: cancel, srv: httptest.NewServer(server.Handler(r))}
+	h := &harness{t: t, relay: r, store: st, cfg: cfg, cancel: cancel, reg: reg, srv: httptest.NewServer(server.Handler(r))}
 	t.Cleanup(func() {
 		h.srv.Close()
 		stopCtx, c := context.WithTimeout(context.Background(), 10*time.Second)

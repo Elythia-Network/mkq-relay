@@ -16,6 +16,14 @@ unless noted otherwise.
 | `internal/testutil/miniredis.go` | `internal/testutil/miniredis.go` | single file |
 | `internal/activitypub/{signature,keypair,multikey,public_key_cache,inbox_admission,client}.go` and their tests | `internal/activitypub/` | subset of the package |
 | `internal/activitypub/export_test.go` | `internal/activitypub/export_test.go` | |
+| `tools/workers-relay/` | `tools/workers-relay/` | Worker and tests unchanged; `README.md` rewritten for this relay's settings, `name` in `package.json` / `wrangler.toml` and the English comments in `wrangler.toml` changed |
+
+Ported (adapted, not copied verbatim):
+
+| Local path | Upstream source | Adaptation |
+|---|---|---|
+| `internal/relay/outbound.go` | `internal/server/outbound_http.go` (`outboundOpts`, `outboundRoutes`, `newWorkersRelay`, `redisRelayCounter`, `withProxyFailover`, `countAs`) | built once at startup instead of lazily per `Server`; no admin "disable relay" flag; Redis key `relay:workersRelay:count:<day>` |
+| `internal/config/outbound.go` | `internal/config/config.go` (`validateProxyURL`, `validateProxyList`, `OutboundProxies`, `UsesWorkersRelay`) and `internal/config/workers_relay.go` | read from `RELAY_*` environment variables instead of YAML; `proxy` (single) folded into `RELAY_PROXIES`; outgoing address, family and CIDRs are validated at startup |
 
 Local additions inside copied packages (not from upstream):
 

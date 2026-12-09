@@ -76,6 +76,40 @@ All settings are environment variables.
 | `RELAY_ALLOW_PRIVATE_ADDRESS` | `false` | Allow private/loopback targets and http URLs (testing only) |
 | `RELAY_LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` |
 
+### Outbound HTTP (forward proxies)
+
+Every outbound request (key fetches and deliveries) goes through an SSRF-safe transport:
+destinations are resolved and refused if they are private, loopback or link-local, on every
+new connection.
+
+| Variable | Default | Description |
+|---|---|---|
+| `RELAY_PROXIES` | (direct) | Comma-separated forward proxies (`http`, `https`, `socks5`, `socks5h`), tried in order. When a proxy cannot be reached, the request is resent through the next one. `workers` places the [Workers relay](tools/workers-relay/README.md) at that position |
+| `RELAY_PROXY_BYPASS_HOSTS` | | Comma-separated hosts sent directly (still SSRF-checked) |
+| `RELAY_OUTGOING_ADDRESS` | | Local IP address to send from |
+| `RELAY_OUTGOING_ADDRESS_FAMILY` | (both) | `ipv4` or `ipv6` |
+| `RELAY_ALLOWED_PRIVATE_NETWORKS` | | Comma-separated CIDRs exempt from the private-address check |
+| `RELAY_WORKERS_RELAY_ENDPOINT` | | Workers relay URL (https, no path); required when `RELAY_PROXIES` lists `workers` |
+| `RELAY_WORKERS_RELAY_SECRETS` | | One or two shared secrets (two while rotating) |
+| `RELAY_WORKERS_RELAY_PURPOSES` | `deliver` | `deliver` and/or `fetch` |
+| `RELAY_WORKERS_RELAY_DAILY_LIMIT` | `90000` | Requests per UTC day before the Workers relay is skipped |
+| `RELAY_WORKERS_RELAY_VIA_PROXY` | `false` | Reach the Worker through the forward proxies too |
+
+There is no direct fallback: when proxies are configured and all of them are down, requests
+fail and are retried later. Invalid proxy settings stop the relay at startup instead of silently
+going direct. Error messages never include proxy URLs or secrets.
+
+Example: two proxies with the Workers relay as the last resort.
+
+```sh
+RELAY_PROXIES=http://proxy-a.internal:3128,http://proxy-b.internal:3128,workers
+RELAY_WORKERS_RELAY_ENDPOINT=https://mkq-relay-workers.example.workers.dev
+RELAY_WORKERS_RELAY_SECRETS=...
+```
+
+Metrics: `relay_outbound_requests_total{purpose,result}`, `relay_outbound_route_up{route}`
+(`route` is `proxy:<host:port>` or `workers`) and `relay_outbound_route_quota_reached{route}`.
+
 ## Admin CLI
 
 ```sh

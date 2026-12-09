@@ -108,7 +108,7 @@ func (r *Relay) fetchObject(url string) (*RemoteActor, error) {
 	if err := r.checkRemoteURL(url); err != nil {
 		return nil, err
 	}
-	body, _, err := r.client.FetchJSONWithURLSameHost(url, r.key.Signing)
+	body, _, err := r.fetcher.FetchJSONWithURLSameHost(url, r.key.Signing)
 	if err != nil {
 		var se *activitypub.StatusError
 		if errors.As(err, &se) && (se.StatusCode == 404 || se.StatusCode == 410) {
