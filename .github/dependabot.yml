@@ -1,0 +1,68 @@
+# 依存の更新を、アラートが出てから手で追うのではなく PR で受ける。
+# PR は既定ブランチ (main) 宛に来て、CI (.github/workflows/ci.yml) が回る。
+# 時刻はどれも月曜 09:00 (Asia/Tokyo) に揃え、週の頭にまとめて見られるようにする。
+version: 2
+updates:
+  # minor / patch は 1 本の PR にまとめる。個別に来ると数が増えるだけで、
+  # 本当に読みたい major を埋もれさせる。major はグループから外してあるので、
+  # 破壊的変更は単独の PR として届く。
+  - package-ecosystem: gomod
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      go-minor-and-patch:
+        update-types:
+          - minor
+          - patch
+
+  # action は commit SHA で固定している。固定すると tag の付け替えでは追従
+  # しなくなるので、更新はここで受ける。dependabot は SHA と `# vX.Y.Z` の
+  # コメントを一緒に書き換える。1 週間分を 1 本にまとめる。
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # Dockerfile の base image は `<tag>@sha256:<digest>` で固定している。digest の
+  # 更新 (alpine / distroless のセキュリティ更新) だけを受け、**tag の版は上げ
+  # させない**。golang の版は go.mod の go directive と揃えて人が上げる。
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Asia/Tokyo
+    ignore:
+      - dependency-name: "*"
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
+          - version-update:semver-patch
+    commit-message:
+      prefix: chore
+      include: scope
+    groups:
+      docker-base-images:
+        patterns:
+          - "*"
+
+  # tools/workers-relay は依存を持たない (package.json に dependencies が無い)
+  # ので npm は対象にしない。依存を足したらここに加える。
