@@ -7,6 +7,12 @@ services:
       RELAY_REDIS_URL: redis://redis:6379/0
       RELAY_APPROVAL_MODE: ${RELAY_APPROVAL_MODE:-auto}
       RELAY_ALLOWLIST_MODE: ${RELAY_ALLOWLIST_MODE:-false}
+      # Outbound HTTP. Empty means unset; see README "Outbound HTTP".
+      RELAY_PROXIES: ${RELAY_PROXIES:-}
+      RELAY_PROXY_BYPASS_HOSTS: ${RELAY_PROXY_BYPASS_HOSTS:-}
+      RELAY_OUTGOING_ADDRESS_FAMILY: ${RELAY_OUTGOING_ADDRESS_FAMILY:-}
+      RELAY_WORKERS_RELAY_ENDPOINT: ${RELAY_WORKERS_RELAY_ENDPOINT:-}
+      RELAY_WORKERS_RELAY_SECRETS: ${RELAY_WORKERS_RELAY_SECRETS:-}
     ports:
       # Put a TLS-terminating reverse proxy in front; ActivityPub requires https.
       - "127.0.0.1:8080:8080"
