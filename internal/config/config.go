@@ -40,6 +40,7 @@ type Config struct {
 	LogLevel              slog.Level
 	MaxBodyBytes          int64
 	SignatureMaxClockSkew time.Duration
+	Outbound              Outbound
 }
 
 // Load reads the configuration from the environment.
@@ -117,6 +118,10 @@ func load(getenv func(string) string, requireDomain bool) (*Config, error) {
 	default:
 		errs = append(errs, fmt.Errorf("RELAY_APPROVAL_MODE: must be auto or manual, got %q", cfg.ApprovalMode))
 	}
+
+	out, outErrs := loadOutbound(get)
+	cfg.Outbound = out
+	errs = append(errs, outErrs...)
 
 	if err := cfg.LogLevel.UnmarshalText([]byte(get("RELAY_LOG_LEVEL", "info"))); err != nil {
 		errs = append(errs, fmt.Errorf("RELAY_LOG_LEVEL: %w", err))
