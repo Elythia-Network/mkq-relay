@@ -1,0 +1,7 @@
+.git
+.tmp
+bin
+data
+*.db
+*.db-*
+*.pem
